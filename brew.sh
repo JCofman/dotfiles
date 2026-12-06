@@ -45,7 +45,8 @@ brew install pnpm
 
 brew install zsh
 brew install starship
-brew install thefuck
+brew install zsh-autosuggestions
+brew install zsh-syntax-highlighting
 
 # oh-my-zsh has no Homebrew formula, so use its installer.
 # `KEEP_ZSHRC` stops it from replacing `~/.zshrc`.
@@ -68,10 +69,6 @@ brew install moreutils
 brew install findutils
 # Install GNU `sed`, overwriting the built-in `sed`.
 brew install gnu-sed
-# Install a modern version of Bash.
-#brew install bash
-#brew install bash-completion@2
-
 # Install GnuPG to enable PGP-signing commits.
 brew install gnupg
 
@@ -79,7 +76,6 @@ brew install gnupg
 brew install vim
 brew install grep
 brew install openssh
-brew install screen
 brew install gmp
 
 brew install ack
@@ -127,6 +123,9 @@ brew install zopfli
 # brew install xpdf
 # brew install xz
 
+# Shell
+# brew install thefuck
+
 # Kubernetes
 # brew install kubernetes-cli
 # brew install kubectx
@@ -158,6 +157,7 @@ brew install --cask ghostty
 # no usage anymore brew install --cask iterm2
 brew install --cask notion
 brew install --cask stats
+brew install --cask vorssaint
 # no usage anymore brew install --cask jordanbaird-ice
 brew trust --formula devvmhq/tap/devvm
 brew install devvmhq/tap/devvm

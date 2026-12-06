@@ -1,0 +1,6 @@
+# Ghostty: https://ghostty.org/docs/config
+
+theme = iTerm2 Solarized Dark
+
+# Use the Option key as Alt (needed for shortcuts in tmux and vim)
+macos-option-as-alt = true
