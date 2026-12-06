@@ -1,129 +1,74 @@
-#!/bin/sh
-# If you come from bash you might have to change your $PATH.
-export PATH=$HOME/bin:/usr/local/bin:$PATH
+# ~/.zshrc
+# Homebrew itself is set up in ~/.zprofile (`brew shellenv`).
 
-# Path to your oh-my-zsh installation.
+export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
+
+# History
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=32768
+SAVEHIST=32768
+setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
+
+# Jump to a directory stored in a variable: `cd name`, see
+# https://zsh.sourceforge.io/Intro/intro_16.html
+setopt cdablevars
+
+###############################################################################
+# oh-my-zsh (installed by brew.sh)                                            #
+###############################################################################
+
 export ZSH="$HOME/.oh-my-zsh"
 
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/robbyrussell/oh-my-zsh/wiki/Themes
-ZSH_THEME="robbyrussell"
+# The prompt comes from Starship, so oh-my-zsh doesn’t need a theme.
+ZSH_THEME=""
 
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in ~/.oh-my-zsh/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
-
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment the following line to disable bi-weekly auto-update checks.
-# DISABLE_AUTO_UPDATE="true"
-
-# Uncomment the following line to automatically update without prompting.
-# DISABLE_UPDATE_PROMPT="true"
-
-# Uncomment the following line to change how often to auto-update (in days).
-# export UPDATE_ZSH_DAYS=13
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS=true
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
 ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
 COMPLETION_WAITING_DOTS="true"
 
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in ~/.oh-my-zsh/plugins/*
-# Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(brew copyfile git macos pip pod python react-native sudo thefuck)
+plugins=(brew copyfile git macos sudo)
 
-# Brew Completion
-if type brew &>/dev/null; then
-	FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH
+# Completions for Homebrew packages (must be set before `compinit` runs)
+[[ -n $HOMEBREW_PREFIX ]] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+
+if [[ -r $ZSH/oh-my-zsh.sh ]]; then
+	source "$ZSH/oh-my-zsh.sh"
+else
+	autoload -Uz compinit && compinit
 fi
 
-[ -r "$ZSH/oh-my-zsh.sh" ] && source "$ZSH/oh-my-zsh.sh"
-source ~/.zsh_profile
-# source ~/.path
-# source ~/.extra
-source ~/.exports
-source ~/.aliases
-source ~/.functions
+###############################################################################
+# Personal files                                                              #
+###############################################################################
 
-# User configuration
+# * ~/.path can be used to extend `$PATH`.
+# * ~/.extra can be used for other settings you don’t want to commit.
+for file in ~/.path ~/.exports ~/.aliases ~/.functions ~/.extra; do
+	[[ -r $file ]] && source "$file"
+done
+unset file
 
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='mvim'
-# fi
-
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
-
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-alias zshconfig="code ~/.zshrc"
-alias ohmyzsh="code ~/.oh-my-zsh"
-alias theme="echo $RANDOM_THEME"
-
-# source z
-# . /usr/local/etc/profile.d/z.sh
-
-fpath=(/usr/local/share/zsh-completions $fpath)
+###############################################################################
+# Tools (each one is skipped if it isn’t installed)                           #
+###############################################################################
 
 command -v starship > /dev/null && eval "$(starship init zsh)"
 
-# `z` to jump to directories, fzf key bindings, and tool version managers.
-# mise comes after fnm, so it wins if both manage Node.
+# `z` jumps to directories you visit often
 command -v zoxide > /dev/null && eval "$(zoxide init zsh)"
+
+# Ctrl+R history search, Ctrl+T file search and Alt+C directory search
 command -v fzf > /dev/null && source <(fzf --zsh)
+
+# Node versions. mise comes after fnm, so it wins if both manage Node.
 command -v fnm > /dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
 command -v mise > /dev/null && eval "$(mise activate zsh)"
 
-# Tools installed per user (this line was added by T3 Code)
-export PATH="$PATH:$HOME/.local/bin"
+# Suggestions while typing, and syntax highlighting (this one has to come last)
+if [[ -n $HOMEBREW_PREFIX ]]; then
+	for file in zsh-autosuggestions/zsh-autosuggestions.zsh \
+		zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+		[[ -r $HOMEBREW_PREFIX/share/$file ]] && source "$HOMEBREW_PREFIX/share/$file"
+	done
+	unset file
+fi
